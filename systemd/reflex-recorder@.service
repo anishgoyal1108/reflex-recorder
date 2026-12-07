@@ -1,0 +1,19 @@
+# Template unit: the instance is the game's process name as pgrep -x matches it (15 characters at most), for example
+#   systemctl enable --now reflex-recorder@MyGame-Win64-Sh.service
+# Settings go in /etc/reflex-recorder/<instance>.conf as NAME=value lines; see the top of reflex-recorder.sh.
+# A name with characters a unit name cannot hold: pick any instance name and set REFLEX_RECORDER_COMM in that file.
+[Unit]
+Description=Record NVIDIA Reflex pacing for %i (one TSV per game session)
+After=multi-user.target
+
+[Service]
+Type=simple
+Environment=HOME=/root
+EnvironmentFile=-/etc/reflex-recorder/%i.conf
+ExecStart=/usr/local/lib/reflex-recorder/reflex-recorder.sh %i
+Restart=always
+RestartSec=10
+Nice=10
+
+[Install]
+WantedBy=multi-user.target
